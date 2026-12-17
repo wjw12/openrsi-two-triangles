@@ -1,0 +1,38 @@
+Codex tool excerpts, 17 December 2026, UTC. Partial transcript of this calculation only.
+Selected shell and output lines from actual calls. Wrappers, identifiers, supervisor commands,
+paths and unrelated work omitted. The earlier private research and advisor audit are not included.
+
+06:24:18 call
+cat > CHECK.md <<'EOF'
+# Frozen weak-side check
+
+On two triangles at β=3, spins 2 and 4, compare U=1.6 and 2 by four fresh absolute-weight arms. Predict local slopes 8 log[L(2)/L(1.6)] within 7% of 13.96 (continuous jumps) and 17.20 (96-step Gaussian). These are witness-based targets, not proven minima. The U=2 historical data informed the prediction. Use 24 independent chains per arm, 1,024 warmup sweeps, 128 blocks of 512 sweeps. See experiment.py for seeds. Use the maximum reblocking SE and t(23) Bonferroni across four means at nominal family 95%, assuming mixing. Transform intervals monotonically. Require at least 100 negative entries, 12 chains with negatives, discrepancies <1e-6, start and drift contrasts within four SE, and intervals strictly inside (0,1). Pass if both slope intervals lie entirely within their bands. Reject if a supported interval is disjoint. Otherwise unresolved. No continuum or observable inference.
+EOF
+
+06:24:24 call
+python experiment.py fresh 2
+
+06:30:15 call
+python evaluate.py fresh
+
+06:31:51 call
+python witness.py
+
+06:32:42 output
+G2 17.198901701 2.553485e+06 2.49e-116 -4.813939e-03 4.01e-108
+P2 13.964617021 4.224072e+06 5.57e-116 -1.428517e-03 1.21e-108
+
+06:35:11 output
+0 1.6 1283 24 max discrepancy 1.4210854715202004e-14 contrasts -1.02491836482718 0.8886136605870676 support True L [0.00057237 0.00067882 0.00078528]
+0 2.0 6218 24 max discrepancy 7.815970093361102e-14 contrasts -0.9243402268127178 0.9613695142115296 support True L [0.00413195 0.00445227 0.00477269]
+slope [13.28367701 15.04647721 16.96700972] band [12.9828 14.9372] decision unresolved
+96 1.6 400 24 max discrepancy 1.4210854715202004e-14 contrasts -1.4887743879599047 -1.298034988585504 support True L [0.00013962 0.00018535 0.00023108]
+96 2.0 3022 24 max discrepancy 1.4210854715202004e-14 contrasts 1.507053540732036 1.287230381879836 support True L [0.00176424 0.0019492  0.00213418]
+slope [16.26177288 18.82349963 21.81531636] band [15.996 18.404] decision unresolved
+
+06:51:52 call
+python3 occupation.py |tee occupation.txt
+
+06:51:52 output (marginal test before tightening the assertions)
+2 row norm 15.3 occupations 0.336720228 0.328838319 0.334441452 0.336720228 0.328838319 0.334441452 max squared distance < 1.3513791987918977
+4 row norm 15.3 occupations 0.643241347 0.672142286 0.684616366 0.643241347 0.672142286 0.684616366 max squared distance < 1.4069339711504734

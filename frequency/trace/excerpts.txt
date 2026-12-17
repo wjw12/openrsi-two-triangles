@@ -1,0 +1,115 @@
+Partial Codex transcript. Reviewed tool call and tool output excerpts, UTC.
+Internal paths, wrapper code, host details and unrelated work omitted.
+The floating-point searches are exploratory. Only the standalone checkers certify bounds.
+
+2026-12-17T07:17:25.618Z custom_tool_call
+Registered decision before the check. On the two-triangle problem with arbitrary integrable controls, seek rigorous lower bounds above 2 for each action, with the eventual target a proved 0.10-wide bracket. Baselines 0.473 and 0.469, upper witnesses 17.198901701 and 13.964617021 for G and P. Pass for each new bound only with a proof for both exterior powers including arbitrary degeneracies, no temporal cutoff, exact elementary constants or certified interval arithmetic. Explore monodromy phases and the projected Grassmann velocity, eliminate the free drift by a periodic potential, and account for the jump action without assuming peak or L² bounds. Reproduce sharp geometric constants on explicitly closed curves. No measurement model is used.
+
+2026-12-17T07:21:43.937Z custom_tool_call
+Additional check. Attempt to at least double the first geometric Gaussian bound (π²/4) by a positive/negative temporal frequency argument for the controlled Floquet equation. Target Poisson above 3.5 by an exponential moment inequality for the resulting analytic test functions. All limits with integrable controls must be justified, and any coefficient tail must be bounded through all orders. Freeze before the numerical moment check.
+
+2026-12-17T07:23:06.669Z custom_tool_call
+import math as m
+b=8/3
+for k in range(1,7):
+ print(k,2/m.exp(b)*sum(b**(2*j)*m.comb(j+k,k)*m.factorial(2*k)/m.factorial(2*j+2*k) for j in range(18)))
+for s in (.45,.46,.47,.48,.49,.5):
+ M=sum((s/2)**(2*k)*m.comb(2*k,k)/(2/m.exp(b)*sum(b**(2*j)*m.comb(j+k,k)*m.factorial(2*k)/m.factorial(2*j+2*k) for j in range(18))) for k in range(1,7))+ 7.25*s**14/(1-s*s)
+ print(s, M,4*m.pi*s-6*M)
+
+2026-12-17T07:23:06.736Z custom_tool_call_output
+1 0.3731895187523132
+2 0.26647246318001555
+3 0.2251062890978155
+4 0.2035991380608283
+5 0.1905399162183086
+6 0.181808854088829
+0.45 0.34345507591838653 3.5941363209513084
+0.46 0.3631910731919247 3.6013840434536712
+0.47 0.383857075233222 3.6030517373494786
+0.48 0.4055066150603946 3.5988182045300348
+0.49 0.42819833045280603 3.5883316183191583
+0.5 0.4519966683785954 3.5712052969080137
+
+2026-12-17T07:27:15.996Z custom_tool_call
+Refinement check. Preserve frequency.md and its checker. Split the two exponentials into even and odd analytic powers and seek a separate exact majorant per parity raising the jump floor above 4.0. Use only positive coefficients in every majorization. Investigate common temporal reflection multipliers as a way past the purely frequency-based Gaussian barrier.
+
+2026-12-17T07:29:21.421Z custom_tool_call
+import numpy as np
+from scipy.special import factorial,binom
+from scipy.signal import fftconvolve
+N=65536; x=np.arange(N); C=F=fftconvolve(1/(x+.25),1/(x+.75))[:N]
+arr=[]
+for m in range(1,7):
+ h=np.roll(C,m-1)/factorial(2*m)
+ h[:m-1]=0; arr.append(h)
+ C=fftconvolve(C,F)[:N]
+Z=np.array(arr).T
+co=np.array([.37318,.26647,.2251,.20359,.19053,.18180]); tail=1-Z@co
+p=.565; A=binom(2*np.arange(1,15),np.arange(1,15))*(p/2)**(2*np.arange(1,15))
+t=np.linspace(0,1,101)[:,None]**np.arange(1,7)
+def test(u,show=False):
+ r=u[:-1];M=u[-1]
+ J=Z[:,::2]@r[::2]+tail*M; L=Z[:,1::2]@r[1::2]+tail*M
+ mx=np.array([max(J[1:].max(),J[-1]+M*Z[-1]@co),max(L[1:].max(),L[-1]+M*Z[-1]@co)]*3)
+ first=np.array([J[0]-M*tail[0], L[1],J[2],L[3],J[4],L[5]])
+ B=(t*first+(1-t)*mx)@(A[:6]/r)
+ B+=max(mx)*(A[6:]/.16).sum()/M
+ if show: print('floor',4*np.pi*p-6*B.max(),mx[:2],first,B.argmax(),u)
+ return B.max()
+from scipy.optimize import minimize
+z=[.375,.50,.51,.6,.37,.44,.45]
+test(z,True)
+sol=minimize(test,z,method='SLSQP',bounds=[(.04,.9)]*7,options=dict(maxiter=40))
+test(sol.x,True)
+
+2026-12-17T07:29:31.305Z custom_tool_call_output
+floor 4.083022142301781 [0.89374095 1.07509172] [1.         0.61899092 0.61673166 0.85122104 0.65414377 0.90345634] 56 [0.375, 0.5, 0.51, 0.6, 0.37, 0.44, 0.45]
+floor 4.144751824515238 [1.02366283 1.02360684] [1.21164372 0.66486778 0.7256969  0.90623266 0.76922563 0.95337659] 97 [0.45436639 0.54911825 0.64361058 0.60134392 0.3929427  0.41316879
+ 0.23969078]
+
+2026-12-17T07:32:12.400Z custom_tool_call
+"$2" -B check.py && "$2" -B parity.py
+
+2026-12-17T07:32:19.297Z custom_tool_call_output
+Gaussian floor > 4.9348, approximate bound 4.9348022005
+cosh excess < 0.384, approximate bound 0.3838552949
+Poisson floor > 3.603, approximate bound 3.6030624195
+B_odd(k), B_even(k) caps for k >= 2 1.0246932845394066 1.0283557400867638
+B_m(m), m = 1..6 1.2133333333333334 0.6518518518518519 0.705625140291807 0.8818458609781361 0.7412391963885097 0.9231432814989137
+cosh excess bound 0.4910552835, Poisson floor 4.1536676959
+
+2026-12-17T07:38:01.472Z custom_tool_call
+Reflection check. Test whether coefficients concentrated near the two smallest absolute temporal frequencies contradict the equation paired against time reflection. Require a lower bound above 5.06 for G and an argument independent of the paths' time origin, maximal amplitude and count sector. Treat the two choices of scalar gauge separately.
+
+2026-12-17T07:39:46.839Z custom_tool_call
+"""Exact checks of the scalar inequalities in reflection.md."""
+from fractions import Fraction as Q
+
+if not __debug__:
+    raise RuntimeError("assertions required")
+a = Q(1,4)
+k = a*(1-a)
+eta = k*(1/a + 1/(1-a) + 1/(1+a) + 1/(2-a))/2
+assert eta == Q(22,35)
+delta = Q(27,1000)
+r = Q(27,100)
+assert 1-eta < Q(2,3) and delta/(1-eta) < r*r
+lhs = Q(787,1000)
+lo = Q(432,1000)
+rhs = Q(764,1000)
+assert 1-r*r > lhs and (1-r*r-lhs)**2 > 4*r*r/15
+assert delta*(6+Q(35,39)) < lo**2
+assert 4*(1/(2-a)+1/(2+a)) + (1/(2-a)+1/(4+a))/(1-a) < 1/k
+assert 2*sum(1/t**2+1/t for t in (1+a,2-a)) < 1/k
+assert lo+4*r*r+2*r**3 < rhs < lhs
+pi0 = Q(314159,100000)
+assert (1+delta)*pi0**2/2 > Q(5068,1000)
+print('Reflection lower test > 0.787, upper test < 0.764')
+print('Gaussian floor > 5.068')
+
+python3 -B reflection.py
+
+2026-12-17T07:39:47.084Z custom_tool_call_output
+Reflection lower test > 0.787, upper test < 0.764
+Gaussian floor > 5.068

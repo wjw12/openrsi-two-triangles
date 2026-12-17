@@ -1,0 +1,108 @@
+Selected Codex tool excerpts, 17 December 2026 UTC. Partial record.
+Internal paths, wrappers, unrelated work and machine metadata omitted.
+See the notes for the revised arguments and final code.
+
+07:19:18 call excerpt
+# Beyond the action
+
+If this works, determine the subexponential form of weak-coupling canonical sign loss even for degenerate competing sectors. The cheapest refutation would be a minimizing zero with no local crossing, or an analytic Wiener tail that defeats polynomial control at the optimized boundary.
+
+Proof target before deciding: at fixed six-site D parameters, prove an asymptotic equivalent of the form positive constant times exp(−I/U) times a rational power of U and an integer power of log(1/U) for continuous Gaussian fields. No single-active-sector or Hessian nondegeneracy assumption. Address simultaneous zeros, projection error, tails and denominator explicitly. If only two-sided bounds or conditional equivalents survive review, report separately. No statement of finite-U accuracy or sampling speed.
+
+07:21:38 call excerpt
+### Why the two local graphs cannot coincide
+
+At a double minimum both traces are regular. Suppose their local zero graphs coincide. Pick an interior time and site with nonzero first insertion for F. Put m equally spaced kicks around the time circle including this time, with independent positive site multipliers per slice. For each fixed m, replacing log kicks by rectangular pulses of width η gives analytic functions converging with derivatives to the kick traces, locally uniformly in kick parameters. This follows by removing the applied diagonal pulse on its interval, where the remaining generator has integrated norm tending to zero, uniformly on bounded complex parameter sets. Thus the implicit zero graph in the distinguished multiplier exists on one small connected parameter box uniformly as η tends to zero. The two finite-width traces agree in their zero graph on some neighborhood of the unperturbed point, possibly shrinking with η. Analytic continuation of the second trace restricted to the first graph extends its vanishing throughout the box. Passing to the limit gives a shared graph for the two kick polynomials.
+
+
+07:22:45 call excerpt
+## 3. A finite-dimensional reduction
+
+Choose a finite-dimensional tangential subspace L with orthonormal H basis giving continuous projections on E. Let x be its coordinates, dimension d, and let Z be the residual standard Gaussian path independent of t and x. Write J for its Cameron–Martin space and $E_J$ for its support. Thus $w=x+\\delta Z$, identifying x with its path. We require two properties.
+
+
+07:26:05 call excerpt
+## 4. Uniform control of two close graphs
+
+Use only this section for the double case. At $w_i(x)$ expand the difference D to degree k in the tail, and let
+$$
+ T(x,\delta)(z)=\sum_{j=0}^k \delta^j T_j(x)(z),\qquad
+ T_j(x)(z)=D^{(j)}(w_i(x))[z,\ldots,z]/j!,\qquad
+ r_*(x,\delta)=\|T(x,\delta)(Z)\|_{L^2}.
+$$
+The tuple of terms is real analytic into the direct sum of the Banach spaces of continuous homogeneous polynomials on $E_J$ with the unit-ball norms. Denote this direct sum by V. Evaluation of the sum on Z is a continuous **injection** from V into $L^2$ by Gaussian moments, full support and separation of homogeneous terms by scaling. In particular $r_*^2$ is real analytic. Shrink Q so $T_k(x)$ stays bounded away from zero in its polynomial norm. Then $r_*>0$ for $\delta>0$.
+
+
+07:29:32 call excerpt
+## A lower bound on the separation
+
+The function $F(s)=l_P(\sqrt{2s})$ starts at zero, with derivative $\operatorname{arsinh}(\sqrt{2s})/\sqrt{2s}$ strictly between zero and one for positive s and decreasing. Jensen on the site-time measure of mass 18 and a minimizing Gaussian sequence give $I_P\le18 F(I_G/18)$. Now $x-18F(x/18)$ increases, so [the frequency estimate](frequency/frequency.md) gives the stated bound. For a rational check use $\pi>3.14159$ and the first eight terms of the alternating series for asinh integrated from 0, plus the next positive term for an upper bound. Run [gap.py](gap.py).
+
+
+07:31:11 call excerpt
+For D also seek a finite-dimensional shooting condition for both laws, with no assumptions on sector or regularity at a minimizer, and finite-dimensional control of the Gaussian Hessian nullity. Test the stationarity residual of the supplied witnesses via the cyclic one-body insertion. Compare its grid convergence at 64, 128 and 256 cells, with RMS residual <0.001 times RMS gradient at 256 and decrease by a factor >2 on each doubling as the criterion for a resolved local candidate. For an improved cost require exact enclosures under the original strict negativity test. No test of extremal equations can establish global optimality by itself.
+
+07:31:11 call excerpt
+def flow(v):
+    # Hole generator +K. Ordered cumulative products from both ends avoid inverting X.
+    h = 3 / len(v)
+    a = -np.asarray(hop(2),float) / W
+    A = a[None,:,:]+np.eye(6)*v[:,None,:]
+    l,U = np.linalg.eigh(A*h/2)
+    half = (U*np.exp(l[:,None,:])) @ U.transpose(0,2,1)
+    whole = half@half
+    forward, back = np.empty_like(half),np.empty_like(half)
+    f=g=np.eye(6)
+    for i in range(len(v)):
+        forward[i]=half[i]@f
+        back[-1-i]=g@half[-1-i]
+        f=whole[i]@f
+        g=g@whole[-1-i]
+    M=forward@back
+    grad=np.trace(f)*np.diagonal(M,axis1=1,axis2=2)-np.diagonal(M@M,axis1=1,axis2=2)
+    return (np.trace(f)**2-np.trace(f@f))/2, grad
+
+def report(tag,v):
+    f,g=flow(v)
+
+07:31:43 call excerpt
+        spline=CubicSpline(np.arange(len(v)+1), np.vstack([v,v[0]]), bc_type="periodic")
+        for n in (512,1024,4096):
+            x=spline((np.arange(n)+.5)*len(v)/n-.5)
+            c=brentq(lambda c:flow(x*c)[0]+1.e-4,.999,1.001,xtol=1.e-14)
+            w=np.rint(W*c*x).astype(np.int64)
+            report(tag,w/W)
+            if n==4096:
+                np.savez(base/(tag+"2fine.npz"),w=w)
+
+07:29:34 output excerpt
+I_G - I_P > 0.195, rational lower bound approximately 0.1954176312352954
+
+07:31:25 output excerpt
+G 64 action 17.1847973492  c2 196.584  multiplier 0.00014406228  relative 0.0073989
+G 128 action 17.1960793533  c2 39.4605  multiplier 0.00014313612  relative 0.00147987
+G 256 action 17.1989017005  c2 -0.00481394  multiplier 0.00014290394  relative 2.72583e-05
+P 64 action 13.9547390687  c2 301.384  multiplier 6.58321e-05  relative 0.00723537
+P 128 action 13.9626405301  c2 60.4897  multiplier 6.5394776e-05  relative 0.00144645
+P 256 action 13.9646170204  c2 -0.00743519  multiplier 6.5285241e-05  relative 2.60428e-05
+
+07:32:25 output excerpt
+G 512 action 17.1981954001  c2 -9.99448e-05  multiplier 0.00014290446  relative 2.51048e-05
+G 1024 action 17.1980189909  c2 -9.9926e-05  multiplier 0.00014290458  relative 2.52203e-05
+G 4096 action 17.1979638628  c2 -0.000100027  multiplier 0.00014290462  relative 2.53121e-05
+P 512 action 13.9641224000  c2 -0.000100032  multiplier 6.5286186e-05  relative 2.09689e-05
+P 1024 action 13.9639988627  c2 -9.98813e-05  multiplier 6.5286418e-05  relative 2.08589e-05
+P 4096 action 13.9639602572  c2 -0.000100094  multiplier 6.5286491e-05  relative 2.0933e-05
+base G2 17.198901701 2.553485e+06 2.49e-116 -4.813939e-03 4.01e-108
+base P2 13.964617021 4.224072e+06 5.57e-116 -1.428517e-03 1.21e-108
+fine G2 17.197963863 2.553442e+06 4.61e-115 -1.000256e-04 7.16e-107
+fine P2 13.963960258 4.223990e+06 1.03e-114 -1.922994e-05 2.16e-107
+
+07:33:15 call excerpt
+## Nullity test and a bound on the Gaussian exponent
+
+For a Gaussian minimizer on an active trace, the nullity n of the Hessian restricted to this trace zero surface is between 1 and 35. Indeed a null vector b is tangent ($\int g\cdot b=0$), and the constrained second variation gives
+$$
+ b+\lambda g'[b]+\mu g=0
+$$
+for a unique scalar $\mu$. These are exactly the linearized shooting equations. Differentiate the conjugation formula for R, using b as the variation of v and $\mu$ as the variation of $\lambda$. The displayed equation says $b_i=\dot R_{ii}$ where the dot here denotes variation. The initial variation is traceless by tangency. It determines the whole linearized flow by uniqueness, so the map from b to this initial variation is injective into a 35-dimensional space. Conversely a linearized shooting solution gives this Hessian equation and tangency by differentiating the endpoint conditions. A solution with $b=0$ necessarily has $\mu=0$ since g is nonzero. At least one direction comes from time translation, since a constant real symmetric generator cannot have zero $c_2$.
